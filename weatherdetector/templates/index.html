@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="utf-8">
+  <title>Weather Detector</title>
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+
+  <!-- jQuery library -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+
+  <style>
+    /* Full-page body */
+    body,
+    html {
+      height: 100%;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      position: relative;
+      z-index: 0;
+    }
+
+    /* Cracked earth background */
+    .cracked-earth {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #191919;
+      filter: url(#cracks);
+      z-index: -1; /* behind everything */
+    }
+
+    /* Hero section - solid background */
+    nav {
+      background-color: #5F9598; /* solid color */
+      color: white;
+      padding: 2rem 0;
+      text-align: center;
+      border-bottom: 2px solid #4998FF;
+      border-radius: 0 0 2rem 2rem;
+      margin-bottom: 2rem;
+    }
+
+    nav h1 {
+      margin: 0;
+    }
+
+    /* Custom input container */
+    .input-container {
+      display: flex;
+      background: white;
+      border-radius: 1rem;
+      background: linear-gradient(45deg, #c5c5c5 0%, #ffffff 100%);
+      box-shadow: 20px 20px 20px #d8d8d8, -10px -10px 20px #f8f8f8;
+      padding: 0.3rem;
+      gap: 0.3rem;
+      margin: 2rem auto;
+      max-width: 600px;
+    }
+
+    .input-container input {
+      border-radius: 0.8rem 0 0 0.8rem;
+      background: #e8e8e8;
+      box-shadow: inset 13px 13px 10px #dcdcdc,
+        inset -13px -13px 10px #f4f4f4;
+      width: 100%;
+      flex-basis: 75%;
+      padding: 1rem;
+      border: none;
+      border-left: 2px solid #4998FF;
+      color: #5e5e5e;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .input-container input:focus {
+      border-left: 2px solid #4998FF;
+      outline: none;
+      box-shadow: inset 13px 13px 10px #BFF0FA,
+        inset -13px -13px 10px #f4f4f4;
+    }
+
+    .input-container button {
+      flex-basis: 25%;
+      padding: 1rem;
+      background: linear-gradient(135deg, #BFF0FA 0%, #4998FF 100%);
+      font-weight: 900;
+      letter-spacing: 0.3rem;
+      text-transform: uppercase;
+      color: white;
+      border: none;
+      width: 100%;
+      border-radius: 0 1rem 1rem 0;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .input-container button:hover {
+      background: linear-gradient(135deg, #BFF0FA 0%, #4998ffc4 100%);
+    }
+
+    @media (max-width: 500px) {
+      .input-container {
+        flex-direction: column;
+      }
+
+      .input-container input,
+      .input-container button {
+        border-radius: 0.8rem;
+      }
+    }
+
+    /* Weather info styling */
+    .weather-info {
+      margin-top: 2rem;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 5px 5px 20px #dcdcdc;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Cracked Earth Background -->
+  <div class="cracked-earth"></div>
+
+  <!-- SVG Filter -->
+  <svg width="0" height="0">
+    <filter id="cracks">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="5" seed="10" result="noise"></feTurbulence>
+      <feColorMatrix type="luminanceToAlpha" in="noise" result="alphaNoise"></feColorMatrix>
+      <feComponentTransfer in="alphaNoise" result="plates">
+        <feFuncA type="discrete" tableValues="0 1"></feFuncA>
+      </feComponentTransfer>
+      <feConvolveMatrix order="3 3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" in="plates" result="edges"></feConvolveMatrix>
+      <feComponentTransfer in="edges" result="invertedEdges">
+        <feFuncR type="table" tableValues="1 0"></feFuncR>
+        <feFuncG type="table" tableValues="1 0"></feFuncG>
+        <feFuncB type="table" tableValues="1 0"></feFuncB>
+      </feComponentTransfer>
+      <feFlood flood-color="#000" result="bgColor"></feFlood>
+      <feComposite operator="in" in="bgColor" in2="invertedEdges"></feComposite>
+    </filter>
+  </svg>
+
+  <!-- Hero Section -->
+  <nav>
+    <h1>Weather Detector</h1>
+  </nav>
+
+  <!-- Search Form -->
+  <form action="" method="post" class="text-center">
+    {% csrf_token %}
+    <div class="input-container">
+      <input type="text" name="city" placeholder="Search city">
+      <button type="submit">Search</button>
+    </div>
+  </form>
+
+  <!-- Weather Info -->
+  {% if data.country_code %}
+  <div class="weather-info">
+    <h2>{{city}}</h2>
+    <h4>Country Code: {{data.country_code}}</h4>
+    <h5>Coordinate: {{data.coordinate}}</h5>
+    <h5>Temperature: {{data.temp}}</h5>
+    <h5>Pressure: {{data.pressure}}</h5>
+    <h5>Humidity: {{data.humidity}}</h5>
+  </div>
+  {% endif %}
+</body>
+
+</html>
